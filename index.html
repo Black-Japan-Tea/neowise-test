@@ -46,84 +46,25 @@
 
   <script type="module">
     import { createTriageRunner } from "./triage-client.mjs";
-
-    const TOPIC_LABELS = {
-      delivery: "Доставка",
-      pricing: "Цены и стоимость",
-      other: "Прочее",
-    };
+    import { createTriageView } from "./triage-view.mjs";
 
     const form = document.querySelector("#triage-form");
     const message = document.querySelector("#message");
-    const submitButton = document.querySelector("#submit-button");
-    const status = document.querySelector("#status");
-    const statusTitle = document.querySelector("#status-title");
-    const statusText = document.querySelector("#status-text");
-    const result = document.querySelector("#result");
-    const topic = document.querySelector("#topic");
-    const draft = document.querySelector("#draft");
-
     const runner = createTriageRunner();
-
-    function clearResult() {
-      result.hidden = true;
-      topic.textContent = "";
-      draft.textContent = "";
-    }
-
-    function showStatus(title, text, kind) {
-      statusTitle.textContent = title;
-      statusText.textContent = text;
-      status.dataset.kind = kind;
-      status.hidden = false;
-    }
-
-    function hideStatus() {
-      status.hidden = true;
-      statusTitle.textContent = "";
-      statusText.textContent = "";
-    }
+    const view = createTriageView({
+      result: document.querySelector("#result"),
+      topic: document.querySelector("#topic"),
+      draft: document.querySelector("#draft"),
+      status: document.querySelector("#status"),
+      statusTitle: document.querySelector("#status-title"),
+      statusText: document.querySelector("#status-text"),
+      submitButton: document.querySelector("#submit-button"),
+      message,
+    });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-
-      runner.run(message.value, {
-        onLoading() {
-          clearResult();
-          showStatus("Разбираю заявку…", "Проверяю текст и готовлю черновик ответа.", "info");
-          submitButton.textContent = "Разбираю…";
-        },
-        onReady(payload) {
-          hideStatus();
-          topic.textContent = TOPIC_LABELS[payload.topic] ?? "Прочее";
-          draft.textContent = payload.draft;
-          result.hidden = false;
-        },
-        onManualReview() {
-          clearResult();
-          showStatus(
-            "Нужен ручной разбор",
-            "Не удалось определить тему и подготовить ответ. Разберите заявку вручную или попробуйте ещё раз.",
-            "warning",
-          );
-        },
-        onInvalidInput() {
-          clearResult();
-          showStatus("Проверьте заявку", "Введите текст заявки.", "error");
-          message.focus();
-        },
-        onError() {
-          clearResult();
-          showStatus(
-            "Не удалось получить ответ",
-            "Проверьте соединение с сервером и попробуйте ещё раз.",
-            "error",
-          );
-        },
-        onSettled() {
-          submitButton.textContent = "Разобрать заявку";
-        },
-      });
+      runner.run(message.value, view.handlers);
     });
   </script>
 </body>

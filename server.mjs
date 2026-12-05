@@ -9,6 +9,7 @@ const ALLOWED_TOPICS = new Set(["delivery", "pricing", "other"]);
 
 const page = await readFile(new URL("./index.html", import.meta.url));
 const clientModule = await readFile(new URL("./triage-client.mjs", import.meta.url));
+const viewModule = await readFile(new URL("./triage-view.mjs", import.meta.url));
 
 function sendJson(response, status, body) {
   if (response.writableEnded || response.destroyed) return;
@@ -120,6 +121,12 @@ async function handleRequest(request, response) {
   if (request.method === "GET" && pathname === "/triage-client.mjs") {
     response.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
     response.end(clientModule);
+    return;
+  }
+
+  if (request.method === "GET" && pathname === "/triage-view.mjs") {
+    response.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
+    response.end(viewModule);
     return;
   }
 
